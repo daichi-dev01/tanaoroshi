@@ -118,12 +118,18 @@ const head=L=>{const t=totals(L);$('s-food').textContent=yen(t.food);$('s-goods'
 const info=i=>{const o=i.q.filter(c=>c.l!==loc);return!i.sum?'':(o.length?o.map(c=>`${esc(c.n)} ${qt(c.q)}`).join('、')+'。':'')+`合計 ${qt(i.sum)}${esc(i.unit)}・¥${yen(i.price*i.sum)}${i.serv?`・約${qt(Math.round(i.sum*i.serv))}食分`:''}`};
 const warn=i=>{const p=pq(i.id,loc),n=pend[nk(i.id,loc)],w=(p,k,f)=>p?.cur==null?'':`<div>ほかの人が ${esc(f(p.cur)||'空欄')} に変更しています。<br><button data-mine="${k}">自分の ${esc(f(p.q)||'空欄')} にする</button><button data-theirs="${k}">${esc(f(p.cur)||'空欄')} のままにする</button></div>`;return w(p,'',qt)+w(n,'|n',x=>x&&`「${x}」`)};
 const row=(i,x,all)=>{const v=i.q.find(c=>c.l===loc)?.q,u=esc(i.unit),nm=esc(i.name),off=S.locked?' disabled':'';
-  return`<li class="card" data-id="${esc(i.id)}"><div class="t"><h3>${nm}</h3><span class="tag${i.cat==='備品'?' g':''}">${esc(i.cat)}</span>${S.locked||i.del?'':`<span class="mv"><button data-mv="-1" aria-label="${nm}を上へ"${x?'':' disabled'}>↑</button><button data-mv="1" aria-label="${nm}を下へ"${x<all-1?'':' disabled'}>↓</button></span><button data-ed aria-label="${nm}を編集">編集</button>`}</div>
+  return`<li class="card" data-id="${esc(i.id)}"><div class="t"><h3>${nm}</h3><span class="tag${i.cat==='備品'?' g':''}">${esc(i.cat)}</span>${S.locked||i.del?'':(only()&&!every?'':`<span class="mv"><button data-mv="-1" aria-label="${nm}を上へ"${x?'':' disabled'}>↑</button><button data-mv="1" aria-label="${nm}を下へ"${x<all-1?'':' disabled'}>↓</button></span>`)+`<button data-ed aria-label="${nm}を編集">編集</button>`}</div>
 <p>${['単価 ¥'+yen(i.price),esc(i.spec),esc(i.supplier)].filter(Boolean).join(' ・ ')}${i.del?'（マスターから削除済み）':''}</p>${i.memo?`<p>${esc(i.memo)}</p>`:''}
 ${!S.locked&&i.cur!=null&&i.cur!==i.price?`<p>当時の単価 ¥${yen(i.price)} で計算中（今のマスターは ¥${yen(i.cur)}）<br><button data-now>今の単価にする</button></p>`:''}
 <div class="q">${S.locked?'':`<button data-d="-1" aria-label="${nm}を1減らす"${v?'':' disabled'}>−</button>`}<label><input inputmode="decimal" autocomplete="off" placeholder="0" aria-label="${nm}の数量" value="${v||''}"${off}><span>${u}</span></label>${S.locked?'':`<button data-d="1" class="main" aria-label="${nm}を1増やす">＋</button>`}</div>
 <input class="note" maxlength="200" placeholder="${S.locked?'メモなし':'メモ（例: 数え直し済み）'}" aria-label="${nm}のメモ" value="${esc(noteOf(i.id,loc))}"${off}><p class="tot">${info(i)}</p><div class="warn">${warn(i)}</div></li>`};
-const shown=()=>{const q=$('q').value.normalize('NFKC').trim().toLowerCase();return lines().filter(i=>(!zone||i.zone===zone)&&(!cat||i.cat===cat)&&(!q||(i.name+' '+i.supplier).normalize('NFKC').toLowerCase().includes(q))&&(!left||S.locked||!i.sum))};
+// 場所ごとに表示する品目。このファイルは公開されるため、品名ではなく品名から計算した番号で持つ
+const ONLY={'ホール':new Set('a6ce71bc 1a2ac3fe 39e0ff82 3633be33 ba1e5f45 80601f0d 9d9d7914 d480e23e e479940 18216873 ceaa6185 41b386cb e694f3af ede51af6 fe42c5e2 c6c137e 50a3055 5a448a09 924993d9 3e52877d 9d3dec8b 1cd35c88 28384fb4 56c34702 2aa16636 caeff4c1 4d9025f3 4f070fbd 6dacade0 5575618c 8ea6096b 57fff481 166f2800 f50f6e12 25015b5a 845cf5e2 c469beaf 36ce721 777beeb2 bd7ed6c7 8696d3c4 1552441f 6ca964b4 db0b8489 9495354a 56978a79 a6c1364f 1b5ef921 abe3d50d 38846200 77d63c59 9a5bda45 9c9ddbf1 f2baf2d8 f15aee99 e191f57c 4edbe8eb b037ed59 da017cad 44e93d91'.split(' '))};
+const code=s=>{let x=0x811c9dc5;for(const c of s.normalize('NFKC').replace(/\s/g,''))x=Math.imul(x^c.codePointAt(0),0x01000193)>>>0;return x.toString(16)};
+let every=false;const only=()=>ONLY[S.locs.find(l=>l.id===loc)?.name];
+// 一覧にない品目でも、この場所に数量かメモがあれば隠さない
+const here=i=>i.q.find(c=>c.l===loc)?.q,listed=i=>{const o=only();return every||!o||o.has(code(i.name))||!!here(i)||!!noteOf(i.id,loc)};
+const shown=()=>{const q=$('q').value.normalize('NFKC').trim().toLowerCase();return lines().filter(i=>(!zone||i.zone===zone)&&(!cat||i.cat===cat)&&(!q||(i.name+' '+i.supplier).normalize('NFKC').toLowerCase().includes(q))&&(!left||S.locked||!(only()?here(i):i.sum))&&listed(i))};
 const months=()=>{const known=S.months.map(x=>x.m).concat(month,step(THIS,1),step(THIS,-11)).sort(),a=[];for(let m=known.at(-1);m>=known[0];m=step(m,-1))a.push(m);return a.map(m=>`<option value="${m}">${mj(m)}${S.months.find(x=>x.m===m)?.locked?'（確定済み）':''}</option>`).join('')};
 const table2=L=>[...ZONES,''].map(z=>[z,L.filter(i=>i.zone===z&&i.sum)]).filter(x=>x[1].length).map(([z,a])=>{const N=[...new Set([...S.locs.map(l=>l.name),...a.flatMap(i=>i.q.map(c=>c.n))])].filter(n=>L.some(i=>i.q.some(c=>c.n===n)));
   return`<h2>《${z||'区分なし'}》</h2><div class="scroll"><table><thead><tr><th>品名</th><th>単価</th>${N.map(n=>`<th>${esc(n)}</th>`).join('')}<th>合計</th><th>金額</th></tr></thead><tbody>${a.map(i=>`<tr><td>${esc(i.name)}</td><td>¥${yen(i.price)}</td>${N.map(n=>{const c=i.q.find(c=>c.n===n);return`<td>${c?qt(c.q):''}</td>`}).join('')}<td>${qt(i.sum)} ${esc(i.unit)}</td><td>¥${yen(i.price*i.sum)}</td></tr>`).join('')}<tr><td>小計</td><td colspan="${N.length+3}">¥${yen(a.reduce((x,i)=>x+i.price*i.sum,0))}</td></tr></tbody></table></div>`}).join('')||'<h2>まだ数量がありません</h2><p>「場所で入力」で数量を入れると、ここに集計が出ます。</p>';
@@ -139,7 +145,8 @@ const paint=()=>{if(!S.locs.some(l=>l.id===loc))loc=S.locs[0].id;
   $('locs').innerHTML=S.locs.map(l=>`<button data-v="${esc(l.id)}" aria-pressed="${l.id===loc}">${esc(l.name)}<small></small></button>`).join('');$('locs').scrollLeft=lx;
   $('zones').innerHTML=pr('','区分すべて',zone,'z')+ZONES.map(z=>pr(z,`《${z}》`,zone,'z')).join('')+'<hr>'+pr('','分類すべて',cat,'c')+pr('食品','食品',cat,'c')+pr('備品','備品',cat,'c')+(S.locked?'':`<hr><button data-k="l" aria-pressed="${left}">未入力だけ</button>`);$('zones').scrollLeft=sx;
   const A=lines();head(A);
-  if(tab==='count'){const L=shown(),n=z=>A.filter(i=>i.zone===z&&!i.del);$('list').innerHTML=[...ZONES,''].map(z=>[z,L.filter(i=>i.zone===z)]).filter(x=>x[1].length).map(([z,a])=>{const al=n(z);return`<h2>《${z||'区分なし'}》</h2><ul class="grid">${a.map(i=>row(i,al.indexOf(i)<0?al.findIndex(x=>x.id===i.id):al.indexOf(i),al.length)).join('')}</ul>`}).join('')||`<h2>${S.master.some(i=>!i.del)?'条件に合う品目がありません':'商品がまだありません'}</h2>${S.master.some(i=>!i.del)?'':'<p>「＋ 品目を追加」か、「設定」の「まとめて取り込む」から入れてください。</p>'}`}
+  if(tab==='count'){const L=shown(),n=z=>A.filter(i=>i.zone===z&&!i.del);$('list').innerHTML=[...ZONES,''].map(z=>[z,L.filter(i=>i.zone===z)]).filter(x=>x[1].length).map(([z,a])=>{const al=n(z);return`<h2>《${z||'区分なし'}》</h2><ul class="grid">${a.map(i=>row(i,al.indexOf(i)<0?al.findIndex(x=>x.id===i.id):al.indexOf(i),al.length)).join('')}</ul>`}).join('')||`<h2>${S.master.some(i=>!i.del)?'条件に合う品目がありません':'商品がまだありません'}</h2>${S.master.some(i=>!i.del)?'':'<p>「＋ 品目を追加」か、「設定」の「まとめて取り込む」から入れてください。</p>'}`;
+    if(only()&&!S.locked)$('list').insertAdjacentHTML('beforeend',`<p style="margin-top:24px">${every?'全品目を表示しています。':'ホール用の品目だけを表示しています。'}</p><button data-every>${every?'ホール用の品目だけに戻す':'ほかの品目も表示する'}</button>`)}
   if(tab==='sum'){$('table').innerHTML=table2(A);$('lock').textContent=S.locked?'確定を解除':'この月を確定';$('lockmsg').textContent=S.locked?`${mj(month)}分は確定済みです。商品マスターを変えても、この記録は変わりません。`:`${mj(month)}分は入力中です。数え終わったら確定してください。`}
   $('clear').disabled=S.locked;$('loclist').innerHTML=S.locs.map(l=>`<li data-id="${esc(l.id)}"><input value="${esc(l.name)}" maxlength="30" aria-label="保管場所の名前"><button class="bad">削除</button></li>`).join('')};
 
@@ -155,7 +162,7 @@ const put=(id,q)=>{const k=key(month,id,loc),old=pend[k],sv=S.counts.find(c=>c.i
 const putNote=(id,q)=>{const k=nk(id,loc),old=pend[k],sv=S.notes.find(n=>n.i===id&&n.l===loc)?.n||'';if(!old&&q===sv)return;pend[k]={q,base:old?(old.cur??old.base):sv};keep();patch();send()};
 $('list').addEventListener('change',e=>{const li=e.target.closest('li');if(!li)return;if(e.target.matches('.note'))return putNote(li.dataset.id,e.target.value.trim());const v=parse(e.target.value);if(!(v<=1e9)){e.target.setAttribute('aria-invalid','true');toast('数量は数字で入れてください');return}e.target.removeAttribute('aria-invalid');put(li.dataset.id,v)});
 $('list').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;if(e.target.matches('.note'))e.target.blur();else if(e.target.matches('.q input')){e.preventDefault();const a=[...document.querySelectorAll('#list .q input')],n=a[a.indexOf(e.target)+1];n?(n.focus(),n.select()):e.target.blur()}});
-$('list').addEventListener('click',e=>{const b=e.target.closest('button'),id=e.target.closest('li')?.dataset.id;if(!b||!id)return;const d=b.dataset;
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&'every'in b.dataset){every=!every;paint();scrollTo(0,0);return}const id=e.target.closest('li')?.dataset.id;if(!b||!id)return;const d=b.dataset;
   if(d.d){const inp=b.parentNode.querySelector('input'),v=parse(inp.value);if(isNaN(v))return;inp.removeAttribute('aria-invalid');put(id,Math.max(0,r4(v+ +d.d)))}
   else if('now'in d)doit('usePrice',{id});else if('mine'in d){const k=key(month,id,loc)+d.mine;pend[k]={q:pend[k].q,base:pend[k].cur};keep();patch();send()}
   else if('theirs'in d){delete pend[key(month,id,loc)+d.theirs];keep();act('get')}
@@ -167,7 +174,7 @@ const form=i=>{editing=i;const v=i||{zone:zone||'常温',cat:zone==='消耗品'?
   $('sup').innerHTML=[...new Set(S.master.map(i=>i.supplier))].filter(Boolean).map(s=>`<option value="${esc(s)}">`).join('');$('dlg').showModal()};
 $('new').onclick=()=>form();
 $('f').onsubmit=async e=>{e.preventDefault();const o={};F.forEach(k=>o[k]=$('f-'+k).value);o.price=parse(o.price);o.serv=parse(o.serv);if(isNaN(o.price)||isNaN(o.serv)){$('ferr').textContent='単価と食分数は数字で入れてください。';return}
-  if(editing){o.id=editing.id;o.rev=editing.rev}if(busy)return;busy=true;const r=await act('saveItem',{item:o});busy=false;if(r.ok){$('dlg').close();toast('保存しました')}else $('ferr').textContent=r.message};
+  if(editing){o.id=editing.id;o.rev=editing.rev}if(busy)return;busy=true;const r=await act('saveItem',{item:o});busy=false;if(r.ok){$('dlg').close();toast('保存しました');if(!o.id&&only()&&!every){every=true;paint()}}else $('ferr').textContent=r.message};
 $('del').onclick=()=>{const i=editing;$('dlg').close();doit('delItem',{id:i.id},()=>toast(`${i.name} を削除しました`,()=>doit('undelItem',{id:i.id})))};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
@@ -193,7 +200,7 @@ $('addloc').onclick=()=>doit('saveLoc',{name:$('newloc').value},()=>$('newloc').
 $('loclist').onchange=e=>doit('saveLoc',{id:e.target.closest('li').dataset.id,name:e.target.value},()=>toast('名前を変えました')).then(r=>{if(!r?.ok)paint()});
 $('loclist').onclick=e=>{if(e.target.tagName==='BUTTON')doit('delLoc',{id:e.target.closest('li').dataset.id})};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;paint();scrollTo(0,0)});
-$('locs').onclick=e=>{const b=e.target.closest('button');if(b){loc=b.dataset.v;mem.set('loc',loc);paint()}};
+$('locs').onclick=e=>{const b=e.target.closest('button');if(b){loc=b.dataset.v;every=false;mem.set('loc',loc);paint()}};
 $('zones').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.k==='z')zone=d.v;else if(d.k==='c')cat=d.v;else left=!left;paint()};
 $('q').oninput=()=>paint();
 const go=async m=>{const old=month;if(m===old)return;month=m;const r=await act('open');if(!r.ok){month=old;$('month').value=old;toast(r.message)}};
