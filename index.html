@@ -16,7 +16,7 @@ body{color-scheme:light;margin:0;background:var(--bg);color:var(--ink);font:15px
 .in{max-width:1198px;margin:auto;padding:0 16px}
 button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px 14px}
 input,select,textarea{font-size:16px}
-button{cursor:pointer;font-family:var(--round);font-weight:900}button:disabled{opacity:.4;cursor:default}.main,[aria-pressed=true],[aria-current=page]{background:var(--green);color:#fff;border-color:var(--green)}
+button{touch-action:manipulation;cursor:pointer;font-family:var(--round);font-weight:900}button:disabled{opacity:.4;cursor:default}.main,[aria-pressed=true],[aria-current=page]{background:var(--green);color:#fff;border-color:var(--green)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.push{margin-left:auto}.bad{color:var(--bad)}
 .bar{display:flex;gap:9px;align-items:center;padding-top:12px}.bar select{flex:1;font-family:var(--round);font-weight:900;font-size:17px}.bar>button{min-height:48px;min-width:46px}
@@ -45,8 +45,14 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:m
 .form{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{font-weight:700}.form label{display:grid;gap:3px}.form label>*{font-weight:400;width:100%}.w{grid-column:1/-1}.form .chk{display:flex;gap:10px;align-items:center;min-height:44px}.form .chk input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--green)}
 textarea{min-height:80px;resize:vertical;width:100%}
 #toast{position:fixed;left:50%;bottom:104px;translate:-50%;background:#1c2f27;color:#fff;padding:10px 16px;border-radius:12px;z-index:9;width:max-content;max-width:calc(100vw - 24px)}#toast button{background:none;border:0;color:#f0d27a;margin-left:8px}
+#calcbtn{flex:none;width:54px;padding:0;background:var(--sand);color:var(--green);display:grid;place-items:center}
+#calc{margin:auto auto 0;width:min(460px,100vw);max-width:100vw;max-height:100dvh;border-radius:18px 18px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}#calc h2{color:var(--ink);font-size:18px;margin:0 0 2px}#calc p{color:var(--sub);margin:0}
+.lcd{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;margin:10px 0;text-align:right;font-variant-numeric:tabular-nums}#c-exp{min-height:27px;font-size:18px;color:var(--sub);overflow-wrap:anywhere}#c-res{font-size:30px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.keys button{min-height:52px;font-size:22px;padding:0}.keys .op{background:var(--mint);color:var(--green)}#calc .row{flex-wrap:nowrap}#calc .row button{flex:1 1 auto;min-height:52px;padding:6px;font-size:15px;white-space:nowrap}
+.more{display:none}
+@media(max-width:640px){.card{padding:11px 12px;border-radius:14px}.grid{gap:9px}.t{flex-wrap:wrap;align-items:center}.t h3{flex:1 1 calc(100% - 112px)}.t .more{display:block;color:var(--green)}.t>:not(h3,.more){order:2}.card:not(.open) :is(.tag,.mv,[data-ed],.note),.card:not(.open)>p{display:none}}
 #gate{max-width:420px;padding-top:12vh}#gate h1{font:900 30px var(--round);color:var(--green);margin:0 0 20px}#gate input{width:100%;margin:6px 0 12px;font-size:20px}
-@media(max-width:520px){#new{padding:8px 10px;font-size:14px}nav button{font-size:15px}.foot .all{font-size:20px}}
+@media(max-width:520px){#new{padding:8px 10px;font-size:14px}nav button{font-size:15px}.foot .all{font-size:20px}.foot .in{gap:7px}.foot p{font-size:13px;line-height:1.35}.foot p i{display:none}.foot #xlsx{padding:6px 11px;font-size:14px}#calcbtn{width:48px}}.foot p>span{white-space:nowrap}.foot i{font-style:normal}
 </style></head><body>
 <form id="gate" class="in"><h1>月末棚卸</h1><label for="pass">合言葉</label><input id="pass" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="main">開く</button><p id="gmsg" class="bad" role="alert" style="margin-top:10px"></p></form>
 <div id="app" hidden>
@@ -63,7 +69,7 @@ textarea{min-height:80px;resize:vertical;width:100%}
 <h2>この月の数量</h2><p>入力した数量と、数量の下のメモをすべて消します。元に戻せません。</p><button id="clear" class="bad">この月の数量をすべて消す</button>
 <h2>この端末</h2><p>共用の端末では、使い終わったら合言葉を消してください。</p><button id="out">合言葉を消して閉じる</button></section>
 </main>
-<footer class="foot"><div class="in"><div><p id="stat" role="status"></p><p>食品 <b>¥<span id="s-food">0</span></b> ／ 備品 <b>¥<span id="s-goods">0</span></b></p><p class="all">合計 ¥<span id="s-all">0</span></p></div><button class="main" id="xlsx">Excel出力</button></div></footer>
+<footer class="foot"><div class="in"><div><p id="stat" role="status"></p><p><span>食品 <b>¥<span id="s-food">0</span></b></span><i> ／</i> <span>備品 <b>¥<span id="s-goods">0</span></b></span></p><p class="all">合計 ¥<span id="s-all">0</span></p></div><button id="calcbtn" aria-label="計算機"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16.5h.01M12 16.5h.01M16 16.5h.01"/></svg></button><button class="main" id="xlsx">Excel出力</button></div></footer>
 </div>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><form id="f" class="form">
 <label class="w">品名<input id="f-name" required maxlength="100"></label>
@@ -75,6 +81,8 @@ textarea{min-height:80px;resize:vertical;width:100%}
 <dialog id="idlg" aria-labelledby="iht"><h2 id="iht">まとめて取り込む</h2><p>CSVファイルを選ぶか、Excelの表を見出しの行ごとコピーして貼り付けてください。使う見出しは「品名・単価・規格・単位・仕入れ・区分・カテゴリ・食分数・メモ・場所・数量・当時の単価」です。同じ品名の商品は飛ばします。</p>
 <div class="form"><label class="w">CSVファイル<input type="file" id="i-file" accept=".csv,.tsv,.txt"></label><label class="w">または貼り付け<textarea id="i-text" rows="7"></textarea></label><label>区分の列がないとき<select id="i-zone"></select></label><label>場所の列がないとき、数量は<select id="i-loc"></select></label></div>
 <p id="ierr" class="bad" role="alert"></p><div class="row"><button class="main" id="iok">取り込む</button><button data-close>やめる</button></div></dialog>
+<dialog id="calc" aria-labelledby="c-name"><h2 id="c-name"></h2><p id="c-now"></p><div class="lcd"><div id="c-exp"></div><div id="c-res" role="status"></div></div>
+<div class="keys" id="c-keys"></div><div class="row"><button id="c-close">閉じる</button><button id="c-add">数量に足す</button><button class="main" id="c-set">数量に入れる</button></div></dialog>
 <dialog id="ask" aria-labelledby="at"><h2 id="at"></h2><p id="ap"></p><div class="row"><button class="main" id="ayes"></button><button data-close>やめる</button></div></dialog>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="tundo" hidden>元に戻す</button></div>
 <script src="config.js"></script>
@@ -117,8 +125,10 @@ const head=L=>{const t=totals(L);$('s-food').textContent=yen(t.food);$('s-goods'
   document.querySelectorAll('#locs button').forEach(b=>b.querySelector('small').textContent=L.filter(i=>i.q.some(c=>c.l===b.dataset.v&&c.q)).length+'件')};
 const info=i=>{const o=i.q.filter(c=>c.l!==loc);return!i.sum?'':(o.length?o.map(c=>`${esc(c.n)} ${qt(c.q)}`).join('、')+'。':'')+`合計 ${qt(i.sum)}${esc(i.unit)}・¥${yen(i.price*i.sum)}${i.serv?`・約${qt(Math.round(i.sum*i.serv))}食分`:''}`};
 const warn=i=>{const p=pq(i.id,loc),n=pend[nk(i.id,loc)],w=(p,k,f)=>p?.cur==null?'':`<div>ほかの人が ${esc(f(p.cur)||'空欄')} に変更しています。<br><button data-mine="${k}">自分の ${esc(f(p.q)||'空欄')} にする</button><button data-theirs="${k}">${esc(f(p.cur)||'空欄')} のままにする</button></div>`;return w(p,'',qt)+w(n,'|n',x=>x&&`「${x}」`)};
+// スマホでは品名と数量だけを出し、残りは「詳細」で開く。メモがあることは閉じたままでも分かるようにする
+const moreText=id=>opened.has(id)?'閉じる':noteOf(id,loc)?'詳細・メモ':'詳細';
 const row=(i,x,all)=>{const v=i.q.find(c=>c.l===loc)?.q,u=esc(i.unit),nm=esc(i.name),off=S.locked?' disabled':'';
-  return`<li class="card" data-id="${esc(i.id)}"><div class="t"><h3>${nm}</h3><span class="tag${i.cat==='備品'?' g':''}">${esc(i.cat)}</span>${S.locked||i.del?'':(only()&&!every?'':`<span class="mv"><button data-mv="-1" aria-label="${nm}を上へ"${x?'':' disabled'}>↑</button><button data-mv="1" aria-label="${nm}を下へ"${x<all-1?'':' disabled'}>↓</button></span>`)+`<button data-ed aria-label="${nm}を編集">編集</button>`}</div>
+  return`<li class="card${opened.has(i.id)?' open':''}" data-id="${esc(i.id)}"><div class="t"><h3>${nm}</h3><button class="more" data-more aria-expanded="${opened.has(i.id)}" aria-label="${nm}の詳細">${moreText(i.id)}</button><span class="tag${i.cat==='備品'?' g':''}">${esc(i.cat)}</span>${S.locked||i.del?'':(only()&&!every?'':`<span class="mv"><button data-mv="-1" aria-label="${nm}を上へ"${x?'':' disabled'}>↑</button><button data-mv="1" aria-label="${nm}を下へ"${x<all-1?'':' disabled'}>↓</button></span>`)+`<button data-ed aria-label="${nm}を編集">編集</button>`}</div>
 <p>${['単価 ¥'+yen(i.price),esc(i.spec),esc(i.supplier)].filter(Boolean).join(' ・ ')}${i.del?'（マスターから削除済み）':''}</p>${i.memo?`<p>${esc(i.memo)}</p>`:''}
 ${!S.locked&&i.cur!=null&&i.cur!==i.price?`<p>当時の単価 ¥${yen(i.price)} で計算中（今のマスターは ¥${yen(i.cur)}）<br><button data-now>今の単価にする</button></p>`:''}
 <div class="q">${S.locked?'':`<button data-d="-1" aria-label="${nm}を1減らす"${v?'':' disabled'}>−</button>`}<label><input inputmode="decimal" autocomplete="off" placeholder="0" aria-label="${nm}の数量" value="${v||''}"${off}><span>${u}</span></label>${S.locked?'':`<button data-d="1" class="main" aria-label="${nm}を1増やす">＋</button>`}</div>
@@ -127,7 +137,7 @@ ${!S.locked&&i.cur!=null&&i.cur!==i.price?`<p>当時の単価 ¥${yen(i.price)} 
 // このファイルは公開されるため、品名ではなく品名から計算した番号で持つ
 const ONLY={'ホール':new Set('a6ce71bc 1a2ac3fe 39e0ff82 3633be33 ba1e5f45 80601f0d 9d9d7914 d480e23e e479940 18216873 ceaa6185 41b386cb e694f3af ede51af6 fe42c5e2 c6c137e 50a3055 5a448a09 924993d9 3e52877d 9d3dec8b 1cd35c88 28384fb4 56c34702 2aa16636 caeff4c1 4d9025f3 4f070fbd 6dacade0 5575618c 8ea6096b 57fff481 166f2800 f50f6e12 25015b5a 845cf5e2 c469beaf 36ce721 777beeb2 bd7ed6c7 8696d3c4 1552441f 6ca964b4 db0b8489 9495354a 56978a79 a6c1364f 1b5ef921 abe3d50d 38846200 77d63c59 9a5bda45 9c9ddbf1 f2baf2d8 f15aee99 e191f57c 4edbe8eb b037ed59 da017cad 44e93d91'.split(' '))};
 const code=s=>{let x=0x811c9dc5;for(const c of s.normalize('NFKC').replace(/\s/g,''))x=Math.imul(x^c.codePointAt(0),0x01000193)>>>0;return x.toString(16)};
-let every=false;const only=()=>ONLY[S.locs.find(l=>l.id===loc)?.name];
+let every=false;const opened=new Set();const only=()=>ONLY[S.locs.find(l=>l.id===loc)?.name];
 // 一覧にない品目でも、この場所に数量かメモがあれば隠さない
 const here=i=>i.q.find(c=>c.l===loc)?.q,inHall=i=>i.hall??ONLY['ホール'].has(code(i.name)),listed=i=>every||!only()||inHall(i)||!!here(i)||!!noteOf(i.id,loc);
 const shown=()=>{const q=$('q').value.normalize('NFKC').trim().toLowerCase();return lines().filter(i=>(!zone||i.zone===zone)&&(!cat||i.cat===cat)&&(!q||(i.name+' '+i.supplier).normalize('NFKC').toLowerCase().includes(q))&&(!left||S.locked||!(only()?here(i):i.sum))&&listed(i))};
@@ -135,13 +145,13 @@ const months=()=>{const known=S.months.map(x=>x.m).concat(month,step(THIS,1),ste
 const table2=L=>[...ZONES,''].map(z=>[z,L.filter(i=>i.zone===z&&i.sum)]).filter(x=>x[1].length).map(([z,a])=>{const N=[...new Set([...S.locs.map(l=>l.name),...a.flatMap(i=>i.q.map(c=>c.n))])].filter(n=>L.some(i=>i.q.some(c=>c.n===n)));
   return`<h2>《${z||'区分なし'}》</h2><div class="scroll"><table><thead><tr><th>品名</th><th>単価</th>${N.map(n=>`<th>${esc(n)}</th>`).join('')}<th>合計</th><th>金額</th></tr></thead><tbody>${a.map(i=>`<tr><td>${esc(i.name)}</td><td>¥${yen(i.price)}</td>${N.map(n=>{const c=i.q.find(c=>c.n===n);return`<td>${c?qt(c.q):''}</td>`}).join('')}<td>${qt(i.sum)} ${esc(i.unit)}</td><td>¥${yen(i.price*i.sum)}</td></tr>`).join('')}<tr><td>小計</td><td colspan="${N.length+3}">¥${yen(a.reduce((x,i)=>x+i.price*i.sum,0))}</td></tr></tbody></table></div>`}).join('')||'<h2>まだ数量がありません</h2><p>「場所で入力」で数量を入れると、ここに集計が出ます。</p>';
 const patch=()=>{const L=lines();head(L);const by=new Map(L.map(i=>[i.id,i]));document.querySelectorAll('#list li[data-id]').forEach(li=>{const i=by.get(li.dataset.id);if(!i||S.locked)return;const inp=li.querySelector('.q input'),nt=li.querySelector('.note'),v=i.q.find(c=>c.l===loc)?.q,w=warn(i);
-  li.querySelector('.tot').innerHTML=info(i);if(li.querySelector('.warn').innerHTML!==w)li.querySelector('.warn').innerHTML=w;li.querySelector('[data-d="-1"]').disabled=!v;if(inp!==document.activeElement&&!inp.hasAttribute('aria-invalid'))inp.value=v||'';if(nt!==document.activeElement)nt.value=noteOf(i.id,loc)})};
+  li.querySelector('.tot').innerHTML=info(i);if(li.querySelector('.warn').innerHTML!==w)li.querySelector('.warn').innerHTML=w;li.querySelector('[data-d="-1"]').disabled=!v;if(inp!==document.activeElement&&!inp.hasAttribute('aria-invalid'))inp.value=v||'';if(nt!==document.activeElement)nt.value=noteOf(i.id,loc);li.querySelector('.more').textContent=moreText(i.id)})};
 const paint=()=>{if(!S.locs.some(l=>l.id===loc))loc=S.locs[0].id;
   // 入力中に一覧を作り直すとカーソルが飛ぶため、数値だけ更新する
   if(tab==='count'&&!S.locked&&document.activeElement?.matches?.('#list input'))return patch();
   $('month').innerHTML=months();$('month').value=month;
   document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  for(const t of['count','sum','set'])$('t-'+t).hidden=t!==tab;$('list').hidden=tab!=='count';
+  for(const t of['count','sum','set'])$('t-'+t).hidden=t!==tab;$('list').hidden=$('calcbtn').hidden=tab!=='count';
   const pr=(v,l,c,k)=>`<button data-k="${k}" data-v="${esc(v)}" aria-pressed="${v===c}">${esc(l)}</button>`,sx=$('zones').scrollLeft,lx=$('locs').scrollLeft;
   $('locs').innerHTML=S.locs.map(l=>`<button data-v="${esc(l.id)}" aria-pressed="${l.id===loc}">${esc(l.name)}<small></small></button>`).join('');$('locs').scrollLeft=lx;
   $('zones').innerHTML=pr('','区分すべて',zone,'z')+ZONES.map(z=>pr(z,`《${z}》`,zone,'z')).join('')+'<hr>'+pr('','分類すべて',cat,'c')+pr('食品','食品',cat,'c')+pr('備品','備品',cat,'c')+(S.locked?'':`<hr><button data-k="l" aria-pressed="${left}">未入力だけ</button>`);$('zones').scrollLeft=sx;
@@ -165,9 +175,24 @@ $('list').addEventListener('change',e=>{const li=e.target.closest('li');if(!li)r
 $('list').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;if(e.target.matches('.note'))e.target.blur();else if(e.target.matches('.q input')){e.preventDefault();const a=[...document.querySelectorAll('#list .q input')],n=a[a.indexOf(e.target)+1];n?(n.focus(),n.select()):e.target.blur()}});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&'every'in b.dataset){every=!every;paint();scrollTo(0,0);return}const id=e.target.closest('li')?.dataset.id;if(!b||!id)return;const d=b.dataset;
   if(d.d){const inp=b.parentNode.querySelector('input'),v=parse(inp.value);if(isNaN(v))return;inp.removeAttribute('aria-invalid');put(id,Math.max(0,r4(v+ +d.d)))}
+  else if('more'in d){const o=!opened.has(id);o?opened.add(id):opened.delete(id);b.closest('li').classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=moreText(id)}
   else if('now'in d)doit('usePrice',{id});else if('mine'in d){const k=key(month,id,loc)+d.mine;pend[k]={q:pend[k].q,base:pend[k].cur};keep();patch();send()}
   else if('theirs'in d){delete pend[key(month,id,loc)+d.theirs];keep();act('get')}
   else if(d.mv)doit('move',{id,dir:+d.mv});else if('ed'in d)form(S.master.find(i=>i.id===id))});
+
+// 計算機。掛け算と割り算を先に計算する。式が途中なら、最後の記号を除いた所まで計算する
+let cid=null,ce='',last=null;
+const calc=e=>{const t=e.replace(/[-+*/.]+$/,'').match(/\d+\.?\d*|\.\d+|[-+*/]/g);if(!t)return null;let sum=0,cur=+t[0],sg=1;for(let i=1;i<t.length;i+=2){const n=+t[i+1];if(t[i]==='*')cur*=n;else if(t[i]==='/')cur/=n;else{sum+=sg*cur;sg=t[i]==='+'?1:-1;cur=n}}return sum+sg*cur};
+const cv=()=>{const v=calc(ce);return v!==null&&isFinite(v)&&v>=0&&v<=1e9?r4(v):null},cq=()=>lines().find(i=>i.id===cid)?.q.find(c=>c.l===loc)?.q||0;
+const cshow=()=>{const v=calc(ce),ok=cv();$('c-exp').textContent=ce.replace(/[-+*/]/g,x=>({'+':' ＋ ','-':' − ','*':' × ','/':' ÷ '}[x]));$('c-res').textContent=v===null?'0':ok===null?(isFinite(v)?(v<0?'0より小さくなります':'大きすぎます'):'0では割れません'):qt(ok);$('c-set').disabled=ok===null||!cid;$('c-add').disabled=ok===null||!cid||!cq()||cq()+ok>1e9};
+const ckey=k=>{if(k==='C')ce='';else if(k==='<')ce=ce.slice(0,-1);else if('+-*/'.includes(k)){ce=ce.replace(/[-+*/.]+$/,'');if(ce)ce+=k}else if(ce.length<60){const n=ce.match(/[\d.]*$/)[0];if(k==='.'){if(!n.includes('.'))ce+=n?'.':'0.'}else if(n==='0')ce=ce.slice(0,-1)+k;else if(n.length<12)ce+=k}cshow()};
+$('c-keys').innerHTML=[...'789/456*123-0.<+'].map(k=>`<button data-c="${k}"${'/*-+<'.includes(k)?' class="op"':''} aria-label="${{'/':'割る','*':'掛ける','-':'引く','+':'足す','<':'1文字消す','.':'小数点'}[k]||k}">${{'/':'÷','*':'×','-':'−','+':'＋','<':'⌫'}[k]||k}</button>`).join('')+'<button data-c="C" style="grid-column:1/-1;min-height:44px;font-size:16px">すべて消す</button>';
+// 数量を入れる先は、直前に触った品目。場所や月を変えたら忘れる
+const touch=e=>{const li=e.target.closest('#list li[data-id]');if(li)last={id:li.dataset.id,loc,month}};$('list').addEventListener('focusin',touch);$('list').addEventListener('click',touch);
+$('calcbtn').onclick=()=>{const i=!S.locked&&last&&last.loc===loc&&last.month===month?shown().find(i=>i.id===last.id):null;cid=i?i.id:null;ce='';$('c-name').textContent=i?i.name:'計算機';$('c-now').textContent=i?`${S.locs.find(l=>l.id===loc).name}の今の数量: ${qt(cq())}${i.unit}`:S.locked?'この月は確定済みなので、計算だけできます。':'計算だけできます。数量に入れるときは、先に品目の数量欄を押してから開いてください。';cshow();$('calc').showModal()};
+const cdone=add=>{const v=cv();if(!cid||v===null||(add&&!cq()))return;const n=r4(add?cq()+v:v);$('calc').close();[...document.querySelectorAll('#list li[data-id]')].find(l=>l.dataset.id===cid)?.querySelector('.q input').removeAttribute('aria-invalid');put(cid,n)};
+$('c-keys').onclick=e=>{const k=e.target.closest('button')?.dataset.c;if(k)ckey(k)};$('c-set').onclick=()=>cdone(false);$('c-add').onclick=()=>cdone(true);$('c-close').onclick=()=>$('calc').close();
+$('calc').addEventListener('keydown',e=>{const k={Backspace:'<',Delete:'C','×':'*','÷':'/'}[e.key]||e.key;if(k==='='||(k==='Enter'&&!e.target.closest('.row'))){e.preventDefault();cdone(false)}else if(k.length===1&&'0123456789.+-*/<C'.includes(k)){e.preventDefault();ckey(k)}});
 
 const F=['name','price','unit','spec','supplier','zone','cat','serv','memo'];
 $('f-zone').innerHTML=$('i-zone').innerHTML=ZONES.map(z=>`<option>${z}</option>`).join('');
